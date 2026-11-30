@@ -4,7 +4,6 @@ import { pool } from "../config/db-connect.js";
 
 // Importamos las consultas SQL que hemos definido.
 import { serviciosQueries } from "../bbdd/consultas.js";
-import { updateServiceById } from "../controller/sevicioController.js";
 
 // Creamos un objeto que contendrá los métodos
 // que utilizaremos para trabajar con la tabla servicios.

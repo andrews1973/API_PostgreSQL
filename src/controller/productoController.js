@@ -1,72 +1,24 @@
 // ========================================
-// CONTROLADOR DE LA PÁGINA PRINCIPAL
+// CONTROLADOR PARA OBTENER SERVICIOS
 // ========================================
-export const getIndex = (req, res) => {
-  res.status(200).json({
-    ok: true,
-    mesg: "esto es el index desde la api",
-  });
-};
-
-// ========================================
-// CONTROLADOR PARA OBTENER PRODUCTOS
-// ========================================
+import { ProductoModelo } from "../models/ProductoModel.js";
 
 export const getProducts = async (req, res) => {
   try {
-    res.status(200).json({
+    // Buscamos todos los productos.
+    const productos = await ProductoModelo.findAll();
+
+    // Devolvemos los productos encontrados.
+    return res.status(200).json({
       ok: true,
-      mesg: "esto es productos",
-      productos: [
-        {
-          id: 1,
-          nombre: "producto1",
-          descripcion: "des prod 1",
-        },
-        {
-          id: 2,
-          nombre: "producto2",
-          descripcion: "des prod 2",
-        },
-      ],
+      msg: "Productos encontrados",
+      productos,
     });
+
   } catch (error) {
-    res.status(500).json({
-      ok: true,
-      msg: "error del servidor siempre 500",
-    });
-  }
-};
+    console.log(error);
 
-// ========================================
-// CONTROLADOR PARA OBTENER UN PRODUCTO POR ID
-// ========================================
-
-export const getProdctById = async (req, res) => {
-  try {
-
-    const productoEncontrado = {
-      id: id,
-      nombre: "Desarrollo web",
-      precio: 150,
-    };
-
-    // 3. Simulamos que no encontramos el servicio
-    if (!productoEncontrado) {
-      return res.status(404).json({
-        ok: false,
-        msg: "Producto no encontrado",
-      });
-    }
-
-    // 4. Devolvemos el servicio encontrado
-    res.status(200).json({
-      ok: true,
-      msg: `Has pedido el producto ${id}`,
-      productoEncontrado,
-    });
-  } catch (error) {
-    res.status(500).json({
+    return res.status(500).json({
       ok: false,
       msg: "Error del servidor",
     });
@@ -74,70 +26,175 @@ export const getProdctById = async (req, res) => {
 };
 
 // ========================================
-// CONTROLADOR PARA CREAR productos
+// CONTROLADOR PARA CREAR SERVICIOS
 // ========================================
-// 401 si existe comprobar que exista el producto
 
 export const createProduct = async (req, res) => {
   try {
-    /*
-    if (!true){
-          res.status(401).json({
-          ok: true,
-          msg: "el servicio ya exite",
-        })
-      }
-    */
-    res.status(201).json({
+    // Recogemos los datos enviados en el body.
+    const { nombre, descripcion } = req.body;
+
+    // Comprobamos si el nombre es obligatorio.
+    if (!nombre) {
+      return res.status(400).json({
+        ok: false,
+        msg: "El nombre del producto es obligatorio",
+      });
+    }
+
+    // Comprobamos si ya existe un producto con ese nombre.
+    // Si no existe, devuelve un array vacío.
+    const existe = await ProductoModelo.findByName(nombre);
+
+    if (existe.length > 0) {
+      return res.status(409).json({
+        ok: false,
+        msg: "El producto ya existe",
+      });
+    }
+
+    // Creamos el producto.
+    const producto = await ProductoModelo.create(nombre, descripcion);
+
+    return res.status(201).json({
       ok: true,
-      msg: "Has creado de un producto",
+      msg: "Has creado un producto",
+      producto,
     });
+
   } catch (error) {
-    res.status(500).json({
-      ok: true,
-      msg: "error del servidor siempre 500",
+    console.log(error);
+
+    return res.status(500).json({
+      ok: false,
+      msg: "Error del servidor",
     });
   }
 };
 
 // ========================================
-// CONTROLADOR PARA ACTUALIZAR UN PROCUCTO
+// CONTROLADOR PARA OBTENER UN SERVICIO
+// ========================================
+export const getProductById = async (req, res) => {
+  try {
+    // Recogemos el ID de los parámetros de la URL.
+    const { id } = req.params;
+
+    // Buscamos el producto mediante el modelo.
+    const producto = await ProductoModelo.findById(id);
+
+    // Comprobamos si existe el producto.
+    if (producto.length === 0) {
+      return res.status(404).json({
+        ok: false,
+        msg: "No se ha encontrado ningún producto con ese ID.",
+      });
+    }
+
+    // Devolvemos el producto encontrado.
+    return res.status(200).json({
+      ok: true,
+      msg: "Producto encontrado correctamente.",
+      producto,
+    });
+
+  } catch (error) {
+    console.log(error);
+
+    return res.status(500).json({
+      ok: false,
+      msg: "Error al buscar el producto.",
+    });
+  }
+};
+
+// ========================================
+// CONTROLADOR PARA ACTUALIZAR UN SERVICIO
 // ========================================
 
 export const updateProductById = async (req, res) => {
   try {
-    const id = req.params.id; // el id que se pase en la url de postma
+    // Recogemos el ID de los parámetros de la URL.
+    const { id } = req.params;
 
-    res.status(200).json({
+    // Recogemos los datos que queremos actualizar.
+    const datosActualizar = req.body;
+
+    // Comprobamos que se envíen datos para actualizar.
+    if (
+      datosActualizar.nombre === undefined &&
+      datosActualizar.descripcion === undefined
+    ) {
+      return res.status(400).json({
+        ok: false,
+        msg: "Debes enviar algún dato para actualizar.",
+      });
+    }
+
+    // Llamamos al modelo pasando el ID y el objeto.
+    const productoActualizado = await ProductoModelo.updateProductById(
+      id,
+      datosActualizar
+    );
+
+    // Comprobamos si existe el producto.
+    if (productoActualizado.length === 0) {
+      return res.status(404).json({
+        ok: false,
+        msg: "No se ha encontrado el producto.",
+      });
+    }
+
+    // Devolvemos el producto actualizado.
+    return res.status(200).json({
       ok: true,
-      msg: `Has actualizado el producto ${id}`,
+      msg: "Producto actualizado correctamente.",
+      productoActualizado,
     });
-    // throw error // para comprobar que entra en el catch
+
   } catch (error) {
-    res.status(500).json({
-      ok: true,
-      msg: "error del servidor siempre 500",
+    console.log(error);
+
+    return res.status(500).json({
+      ok: false,
+      msg: "Error al actualizar el producto.",
     });
   }
 };
 
 // ========================================
-// CONTROLADOR PARA BORRAR UN PRODUCTO
+// CONTROLADOR PARA BORRAR UN SERVICIO
 // ========================================
-
 export const deleteProductById = async (req, res) => {
   try {
-    const id = req.params.id;
+    // Recogemos el ID de los parámetros de la URL.
+    const { id } = req.params;
 
-    res.status(200).json({
+    // Eliminamos el producto mediante el modelo.
+    const productoEliminado = await ProductoModelo.deleteProductById(id);
+
+    // Comprobamos si existe el producto.
+    if (productoEliminado.length === 0) {
+      return res.status(404).json({
+        ok: false,
+        msg: "No se ha encontrado el producto.",
+      });
+    }
+
+    // Devolvemos el resultado de la eliminación.
+    return res.status(200).json({
       ok: true,
-      msg: `Has borrado el producto ${id}`,
+      msg: "Producto eliminado correctamente.",
+      productoEliminado,
     });
-    // throw error // para comprobar que entra en el catch
+
   } catch (error) {
-    res.status(500).json({
-      ok: true,
-      msg: "error del servidor siempre 500",
+    console.log(error);
+
+    return res.status(500).json({
+      ok: false,
+      msg: "Error del servidor.",
     });
   }
 };
+

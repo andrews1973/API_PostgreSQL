@@ -4,7 +4,7 @@ import express from "express";
 // 1. IMPORTAR LOS CONTROLADORES
 // ========================================
 
-import {deleteProductById, getProdctById, getProducts, createProduct,  updateProductById} from "../controller/productoController.js";
+import {deleteProductById, getProductById, getProducts, createProduct,  updateProductById} from "../controller/productoController.js";
 
 // ========================================
 // 2. CREAR EL ROUTER
@@ -19,7 +19,7 @@ const routerProductos = express.Router();
 routerProductos.get("/", getProducts);
 
 // GET "/productos/:id"
-routerProductos.get("/:id", getProdctById)
+routerProductos.get("/:id", getProductById)
 
 // POST "/productos"
 routerProductos.post("/", createProduct);

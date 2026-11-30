@@ -42,3 +42,45 @@ export const serviciosQueries = {
         RETURNING *
     `,
 };
+
+export const productosQueries = {
+  // Obtener todos los productos.
+  getAllProducts: `
+        SELECT * FROM productos
+    `,
+
+  // Buscar un servicio por nombre.
+  getProductByName: `
+        SELECT * FROM productos
+        WHERE nombre = $1
+    `,
+
+  // Buscar un servicio por ID.
+  getProductById: `
+        SELECT * FROM productos
+        WHERE id = $1
+    `,
+
+  // Crear un servicio.
+  createProduct: `
+      INSERT INTO productos (nombre, descripcion)
+      VALUES ($1, COALESCE($2, 'Sin descripción'))
+      RETURNING *;
+    `,
+
+  // Actualizar un servicio.
+  updateProductById: `
+        UPDATE productos
+        SET nombre = COALESCE($1, nombre),
+        descripcion = COALESCE($2, descripcion)
+        WHERE id = $3
+        RETURNING *
+    `,
+
+  // Eliminar un servicio.
+  deleteProductById: `
+        DELETE FROM productos
+        WHERE id = $1
+        RETURNING *
+    `,
+};

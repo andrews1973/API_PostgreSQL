@@ -3,7 +3,7 @@ import express from "express";
 // ========================================
 // 1. IMPORTAR LOS CONTROLADORES
 // ========================================
-import {deleteServiceById, getServiceByid, getServices, createService, updateServiceById} from "../controller/sevicioController.js";
+import {deleteServiceById, getServiceById, getServices, createService, updateServiceById} from "../controller/sevicioController.js";
 
 // ========================================
 // 2. CREAR EL ROUTER
@@ -16,7 +16,7 @@ const routerServicios = express.Router();
 // ========================================
 routerServicios.get("/", getServices);
 
-routerServicios.get("/:id", getServiceByid)
+routerServicios.get("/:id", getServiceById)
 
 routerServicios.post("/", createService);
 

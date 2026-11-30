@@ -1,106 +1,200 @@
 // ========================================
 // CONTROLADOR PARA OBTENER SERVICIOS
 // ========================================
+import { ServicioModelo } from "../models/ServicioModel.js";
 
 export const getServices = async (req, res) => {
   try {
-    res.status(200).json({
+    // Buscamos todos los servicios.
+    const servicios = await ServicioModelo.findAll();
+
+    // Devolvemos los servicios encontrados.
+    return res.status(200).json({
       ok: true,
-      msg: "Esto es servicios",
-      servicios: [
-        {
-          id: 1,
-          nombre: "Servicio 1",
-        },
-        {
-          id: 2,
-          nombre: "Servicio 2",
-        },
-      ],
+      msg: "Servicios encontrados",
+      servicios,
     });
+
   } catch (error) {
-    res.status(500).json({
-      ok: true,
-      msg: "error del servidor siempre 500",
+    console.log(error);
+
+    return res.status(500).json({
+      ok: false,
+      msg: "Error del servidor",
     });
   }
 };
 
 // ========================================
-// CONTROLADOR PARA CREAR servicios
+// CONTROLADOR PARA CREAR SERVICIOS
 // ========================================
 
 export const createService = async (req, res) => {
   try {
-    res.status(201).json({
+    // Recogemos los datos enviados en el body.
+    const { nombre, descripcion } = req.body;
+
+    // Comprobamos si el nombre es obligatorio.
+    if (!nombre) {
+      return res.status(400).json({
+        ok: false,
+        msg: "El nombre del servicio es obligatorio",
+      });
+    }
+
+    // Comprobamos si ya existe un servicio con ese nombre.
+    // Si no existe, devuelve un array vacío.
+    const existe = await ServicioModelo.findByName(nombre);
+
+    if (existe.length > 0) {
+      return res.status(409).json({
+        ok: false,
+        msg: "El servicio ya existe",
+      });
+    }
+
+    // Creamos el servicio.
+    const servicio = await ServicioModelo.create(nombre, descripcion);
+
+    return res.status(201).json({
       ok: true,
       msg: "Has creado un servicio",
+      servicio,
     });
+
   } catch (error) {
-    res.status(500).json({
-      ok: true,
-      msg: "error del servidor siempre 500",
+    console.log(error);
+
+    return res.status(500).json({
+      ok: false,
+      msg: "Error del servidor",
     });
   }
 };
 
 // ========================================
-// CONTROLADOR PARA OBTENER un SERVICIO
+// CONTROLADOR PARA OBTENER UN SERVICIO
 // ========================================
-export const getServiceByid = async (req, res) => {
+export const getServiceById = async (req, res) => {
   try {
-    const id = req.params.id;
+    // Recogemos el ID de los parámetros de la URL.
+    const { id } = req.params;
 
-    res.status(200).json({
+    // Buscamos el servicio mediante el modelo.
+    const servicio = await ServicioModelo.findById(id);
+
+    // Comprobamos si existe el servicio.
+    if (servicio.length === 0) {
+      return res.status(404).json({
+        ok: false,
+        msg: "No se ha encontrado ningún servicio con ese ID.",
+      });
+    }
+
+    // Devolvemos el servicio encontrado.
+    return res.status(200).json({
       ok: true,
-      msg: `Has pedido el servicio ${id}`,
+      msg: "Servicio encontrado correctamente.",
+      servicio,
     });
-    // throw error // para comprobar que entra en el catch
+
   } catch (error) {
-    res.status(500).json({
-      ok: true,
-      msg: "error del servidor siempre 500",
+    console.log(error);
+
+    return res.status(500).json({
+      ok: false,
+      msg: "Error al buscar el servicio.",
     });
   }
 };
 
 // ========================================
-// CONTROLADOR PARA actualizar un SERVICIO
+// CONTROLADOR PARA ACTUALIZAR UN SERVICIO
 // ========================================
 
 export const updateServiceById = async (req, res) => {
   try {
-    const id = req.params.id;
+    // Recogemos el ID de los parámetros de la URL.
+    const { id } = req.params;
 
-    res.status(200).json({
+    // Recogemos los datos que queremos actualizar.
+    const datosActualizar = req.body;
+
+    // Comprobamos que se envíen datos para actualizar.
+    if (
+      datosActualizar.nombre === undefined &&
+      datosActualizar.descripcion === undefined
+    ) {
+      return res.status(400).json({
+        ok: false,
+        msg: "Debes enviar algún dato para actualizar.",
+      });
+    }
+
+    // Llamamos al modelo pasando el ID y el objeto.
+    const servicioActualizado = await ServicioModelo.updateServiceById(
+      id,
+      datosActualizar
+    );
+
+    // Comprobamos si existe el servicio.
+    if (servicioActualizado.length === 0) {
+      return res.status(404).json({
+        ok: false,
+        msg: "No se ha encontrado el servicio.",
+      });
+    }
+
+    // Devolvemos el servicio actualizado.
+    return res.status(200).json({
       ok: true,
-      msg: `Has actualizado el servicio ${id}`,
+      msg: "Servicio actualizado correctamente.",
+      servicioActualizado,
     });
-    // throw error // para comprobar que entra en el catch
+
   } catch (error) {
-    res.status(500).json({
-      ok: true,
-      msg: "error del servidor siempre 500",
+    console.log(error);
+
+    return res.status(500).json({
+      ok: false,
+      msg: "Error al actualizar el servicio.",
     });
   }
 };
 
 // ========================================
-// CONTROLADOR PARA borrar un SERVICIO
+// CONTROLADOR PARA BORRAR UN SERVICIO
 // ========================================
 export const deleteServiceById = async (req, res) => {
   try {
-    const id = req.params.id;
+    // Recogemos el ID de los parámetros de la URL.
+    const { id } = req.params;
 
-    res.status(200).json({
+    // Eliminamos el servicio mediante el modelo.
+    const servicioEliminado = await ServicioModelo.deleteServiceById(id);
+
+    // Comprobamos si existe el servicio.
+    if (servicioEliminado.length === 0) {
+      return res.status(404).json({
+        ok: false,
+        msg: "No se ha encontrado el servicio.",
+      });
+    }
+
+    // Devolvemos el resultado de la eliminación.
+    return res.status(200).json({
       ok: true,
-      msg: `Has borrado el servicio ${id}`,
+      msg: "Servicio eliminado correctamente.",
+      servicioEliminado,
     });
-    // throw error // para comprobar que entra en el catch
+
   } catch (error) {
-    res.status(500).json({
-      ok: true,
-      msg: "error del servidor siempre 500",
+    console.log(error);
+
+    return res.status(500).json({
+      ok: false,
+      msg: "Error del servidor.",
     });
   }
 };
+

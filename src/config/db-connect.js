@@ -1,17 +1,21 @@
-import { Pool } from "pg";
+import { Pool } from "pg"; // importamos la clase
+import "dotenv/config";
 
-// instaciar objeto
+// instaciar objeto, exportamos esta varialble, la importaremos en los modelos con import {pool} from "../config/db-connect.js";
+// Creamos el pool de conexiones.
 export const pool = new Pool({
-  user: "postgres",
-  host: "127.0.0.1",
-  database: "api_node_pg",
-  password: "123456",
-  port: 5432 // Puerto por defecto de PostgreSQL
+    user: process.env.DB_USER,
+    host: process.env.DB_HOST,
+    database: process.env.DB_DATABASE,
+    password: process.env.DB_PASSWORD,
+    port: process.env.DB_PORT
 });
+
 // 127.0.0.1:27017/api_node_pg
 
- // query ya nos conecta y desconecta automaticamente
-
+// Podemos probar la conexion pero no lo haremos aqui. 
+// Ejecuta directamente una consulta SQL usando una conexión disponible del pool y la libera automáticamente al terminar. 
+/*
 const dbConnect = async () => {
   try {
     const res = await pool.query("SELECT NOW()"); // retorna la fecha
@@ -23,3 +27,4 @@ const dbConnect = async () => {
 
 dbConnect();
 
+*/

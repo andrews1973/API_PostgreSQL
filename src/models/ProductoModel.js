@@ -1,6 +1,6 @@
 // Importamos pool desde nuestro archivo de conexión.
 // pool nos permite ejecutar consultas contra PostgreSQL.
-import { pool } from "../config/db-connect.js";
+import { pool } from "../config/pg-connect.js";
 
 // Importamos las consultas SQL que hemos definido.
 import { productosQueries } from "../bbdd/consultas.js";

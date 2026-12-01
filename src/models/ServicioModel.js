@@ -1,6 +1,6 @@
 // Importamos pool desde nuestro archivo de conexión.
 // pool nos permite ejecutar consultas contra PostgreSQL.
-import { pool } from "../config/db-connect.js";
+import { pool } from "../config/pg-connect.js";
 
 // Importamos las consultas SQL que hemos definido.
 import { serviciosQueries } from "../bbdd/consultas.js";
@@ -32,8 +32,8 @@ export const ServicioModelo = {
       // Guardamos la consulta SQL de creación, utilizamos la propiedad donde viene la query.
       const query = serviciosQueries.createService;
 
-      // Creamos un array con los valores que necesita la consulta.
-      // $1 recibirá nombre y $2 recibirá descripcion.
+      // Creamos un array con los valores que necesitamos pasar a la consulta.
+      // $1 recibirá nombre y $2 recibirá descripcion, que pasamos como parametros en la funcion create(nombre, descripcion).
       const values = [nombre, descripcion];
 
       // Ejecutamos la consulta enviando: La query y Los valores que sustituirán a los parámetros.

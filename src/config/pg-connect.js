@@ -3,6 +3,8 @@ import "dotenv/config";
 
 // instaciar objeto, exportamos esta varialble, la importaremos en los modelos con import {pool} from "../config/db-connect.js";
 // Creamos el pool de conexiones.
+// lo usaremos en los modelos donde lo importaremos, para conectarnos a la base de datos y hacer consultas, 
+// usaremos .query(query,[valores]) en vez de connect()
 export const pool = new Pool({
     user: process.env.DB_USER,
     host: process.env.DB_HOST,

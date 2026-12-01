@@ -1,5 +1,5 @@
 // exportamos las consultas que luego usaremos en ServiciosModel y productosModel
-// no son funciones o metodos son solo string, propiedades de serviciosQueries
+// no son funciones o metodos son solo string, propiedades de serviciosQueries haremos serviciosQueries.propiedad sin () sin await
 
 export const serviciosQueries = {
   // Obtener todos los servicios.
@@ -19,10 +19,11 @@ export const serviciosQueries = {
         WHERE id = $1
     `,
 
-  // Crear un servicio.
+  // Crear un servicio. con coalesce le decimos que si no hay valor no meta un null si no sin descripcion por defecto
+  // esto tambien se lo podemos poner en create la tabla
   createService: `
       INSERT INTO servicios (nombre, descripcion)
-      VALUES ($1, COALESCE($2, 'Sin descripción'))
+      VALUES ($1, COALESCE($2, 'Sin descripción')) 
       RETURNING *;
     `,
 

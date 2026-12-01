@@ -5,10 +5,10 @@ import { ServicioModelo } from "../models/ServicioModel.js";
 
 export const getServices = async (req, res) => {
   try {
-    // Buscamos todos los servicios.
+    // Buscamos todos los servicios, llamada a la base de datos, que tendra una latencia, await.
     const servicios = await ServicioModelo.findAll();
 
-    // Devolvemos los servicios encontrados.
+    // Devolvemos los servicios encontrados y si no encuentra nada va al error.
     return res.status(200).json({
       ok: true,
       msg: "Servicios encontrados",
@@ -42,11 +42,11 @@ export const createService = async (req, res) => {
       });
     }
 
-    // Comprobamos si ya existe un servicio con ese nombre.
-    // Si no existe, devuelve un array vacío.
-    const existe = await ServicioModelo.findByName(nombre);
+    // Comprobamos si ya existe un servicio con ese nombre, devuelve un array con el servicio.
+    // Si no existe, devuelve un array vacío, conexion a bd.
+    const existeSevicio = await ServicioModelo.findByName(nombre);
 
-    if (existe.length > 0) {
+    if (existeSevicio.length > 0) {
       return res.status(409).json({
         ok: false,
         msg: "El servicio ya existe",

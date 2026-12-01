@@ -1,17 +1,22 @@
+// exportaremos el modelo para importarlo en los controladores, el modelo contiene las consultas a la bd y la conexion
 // Importamos pool desde nuestro archivo de conexión.
-// pool nos permite ejecutar consultas contra PostgreSQL.
+// pool configura la conexion y para realizar la conexion a POstgress 
+// lo utilizamos junto a .query(sql, [valores]) (podriamos usar connect())
+// query ejecuta la consulta y conecta y desconecta de la base de datos
 import { pool } from "../config/pg-connect.js";
 
-// Importamos las consultas SQL que hemos definido.
+// Importamos serviciosQueries que hemos definido en consultas.js 
+// y que tiene como propiedades, strings con las consultas SQL.
 import { serviciosQueries } from "../bbdd/consultas.js";
 
-// Creamos un objeto que contendrá los métodos
-// que utilizaremos para trabajar con la tabla servicios.
+// Creamos un objeto ServicioModelo que contendrá métodos que utilizaremos para trabajar con la tabla servicios.
+// como hay llamadas a la bd es asincrona y await, devuelve promesa, try catch
 export const ServicioModelo = {
   // obtener todos los servicios
   async findAll() {
     try {
-      // Guardamos en query la consulta SQL que obtenemos de la propiedad getAllServicices.
+      // Guardamos en la constante query el resultado de la consulta SQL
+      // que obtenemos de llamar a la propiedad getAllServicices serviciosQueries.
       const query = serviciosQueries.getAllServices;
 
       // Ejecutamos la consulta contra PostgreSQL. Como en este caso no necesitamos enviar valores, solo pasamos query.
@@ -42,6 +47,7 @@ export const ServicioModelo = {
       // Devolvemos el primer registro del array rows.
       // RETURNING *, en la query de la propiedad createService devuelve el servicio recién creado.
       return result.rows[0];
+
     } catch (error) {
       // Si se produce algún error, lo enviamos al controlador.
       throw error;
@@ -53,7 +59,7 @@ export const ServicioModelo = {
       // Guardamos la consulta SQL de búsqueda.
       const query = serviciosQueries.getServiceByName;
 
-      // Creamos un array con el nombre que queremos buscar.
+      // Creamos un array con el nombre que queremos buscar, aunque sea solo un valor siempre un array.
       // Este valor sustituirá al parámetro $1.
       const values = [serviceName];
 
